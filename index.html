@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python 网页抓取 30 天课程控制台</title>
+  <meta name="description" content="用 5 分钟主线把 Python 自动抓取网页数据做成可交互的 30 天游程。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">MIDNIGHT SCRAPE CONSOLE</p>
+        <h1>用 Python 自动抓取网页数据</h1>
+        <p class="lede">把公开网页抓取、分页、清洗、导出拆成 30 天，每天 5 分钟。左边选天，右边看教案，完成状态会自动保存到本地。</p>
+        <div class="hero-actions">
+          <button class="action-btn primary" type="button" data-action="resume">
+            <span class="glyph">↗</span>
+            <span>继续上次学习</span>
+          </button>
+          <button class="action-btn" type="button" data-action="reset">
+            <span class="glyph">⟲</span>
+            <span>重置进度</span>
+          </button>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="hero-stats" id="heroStats" aria-label="课程统计"></div>
+        <div class="hero-card">
+          <p class="eyebrow subtle">设计方向</p>
+          <h2>午夜归档控制台</h2>
+          <p>像一台安静的训练终端，而不是普通课程页。记忆点是 30 格学习矩阵和随天数变化的控制带。</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="学习面板">
+        <div class="sidebar-head">
+          <div>
+            <p class="eyebrow subtle">课程控制</p>
+            <h2>学习面板</h2>
+          </div>
+          <div class="day-pill" id="sidebarStatus">DAY 01</div>
+        </div>
+
+        <label class="search">
+          <span>搜索天数 / 报错</span>
+          <input type="search" id="searchInput" placeholder="编码、分页、空值、动态页面..." autocomplete="off">
+        </label>
+
+        <div class="mini-stats" id="miniStats"></div>
+
+        <div class="rail-block">
+          <div class="rail-head">
+            <span>30 天矩阵</span>
+            <span id="matchCount">30 / 30</span>
+          </div>
+          <div class="day-matrix compact" id="dayRail"></div>
+        </div>
+
+        <div class="sidebar-foot">
+          <p class="eyebrow subtle">学习规则</p>
+          <ul>
+            <li>每天只做 1 件事。</li>
+            <li>先复制跑通，再理解原因。</li>
+            <li>只抓公开网页，碰到验证码就停。</li>
+          </ul>
+        </div>
+      </aside>
+
+      <section class="content">
+        <div class="spotlight" id="spotlight"></div>
+
+        <div class="tabs" role="tablist" aria-label="课程视图">
+          <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="calendar">30天日历</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="guide">每日教案</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="verify">毕业验收</button>
+        </div>
+
+        <article class="panel active" id="panel-calendar" role="tabpanel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow subtle">课程日历</p>
+              <h3 id="calendarTitle">第 1 天</h3>
+            </div>
+            <div class="panel-badge" id="calendarBadge">第 1 周</div>
+          </div>
+          <div class="panel-copy" id="calendarCopy"></div>
+          <div class="week-strip" id="weekStrip"></div>
+          <div class="panel-band">
+            <div class="band-head">
+              <h4>30 天矩阵</h4>
+              <span>点击任意一天切换</span>
+            </div>
+            <div class="day-matrix large" id="calendarMatrix"></div>
+          </div>
+        </article>
+
+        <article class="panel" id="panel-guide" role="tabpanel" hidden>
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow subtle">每日教案</p>
+              <h3 id="guideTitle">第 1 天的极简教案</h3>
+            </div>
+            <button class="action-btn small" type="button" data-action="toggle-day">
+              <span class="glyph">✓</span>
+              <span>完成本日</span>
+            </button>
+          </div>
+          <div class="panel-copy" id="guideCopy"></div>
+          <div class="panel-band">
+            <div class="band-head">
+              <h4>极简操作步骤</h4>
+              <span id="stepCount">0 / 0</span>
+            </div>
+            <div class="step-list" id="stepList"></div>
+          </div>
+          <div class="panel-band">
+            <div class="band-head">
+              <h4>常见翻车排查</h4>
+              <span>和当天主题绑定</span>
+            </div>
+            <div class="error-grid" id="guideErrors"></div>
+          </div>
+          <div class="panel-band">
+            <div class="band-head">
+              <h4>今天的笔记</h4>
+              <span>自动保存到本地</span>
+            </div>
+            <textarea id="noteInput" class="note-box" rows="5" placeholder="记一句：今天卡在哪一步？"></textarea>
+          </div>
+        </article>
+
+        <article class="panel" id="panel-verify" role="tabpanel" hidden>
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow subtle">毕业清单</p>
+              <h3>你是否真的学会了</h3>
+            </div>
+            <div class="panel-badge" id="verifyBadge">0 / 10</div>
+          </div>
+          <div class="panel-copy">
+            学完后，标准不是“看过”，而是“能从零跑出一个可交付的小爬虫”。
+          </div>
+          <div class="checklist" id="checklist"></div>
+          <div class="panel-band">
+            <div class="band-head">
+              <h4>自测问题</h4>
+              <span>答得上来，基本就稳了</span>
+            </div>
+            <div class="quiz-list" id="quizList"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
